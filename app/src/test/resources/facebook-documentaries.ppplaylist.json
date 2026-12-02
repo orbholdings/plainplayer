@@ -1,0 +1,72 @@
+{
+  "format": "PlainPlayerPlaylist",
+  "version": 1,
+  "id": "facebook-documentaries-1072897002060918",
+  "name": "Documentaries from the Facebook reel",
+  "sourceUrl": "https://www.facebook.com/reel/1072897002060918",
+  "entries": [
+    {
+      "title": "Big Vape: The Rise and Fall of Juul",
+      "year": "2023",
+      "mediaType": "series",
+      "imdbId": "tt14081634",
+      "description": "A documentary series about the rise of Juul and the controversy surrounding its vaping products.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt14081634/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt14081634/img"
+    },
+    {
+      "title": "Merchants of Doubt",
+      "year": "2014",
+      "mediaType": "movie",
+      "imdbId": "tt3675568",
+      "description": "A documentary examining public relations campaigns and the manufacture of uncertainty around scientific evidence.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt3675568/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt3675568/img"
+    },
+    {
+      "title": "The Corporation",
+      "year": "2003",
+      "mediaType": "movie",
+      "imdbId": "tt0379225",
+      "description": "An examination of the history, legal status and social influence of modern corporations.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt0379225/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt0379225/img"
+    },
+    {
+      "title": "The Bleeding Edge",
+      "year": "2018",
+      "mediaType": "movie",
+      "imdbId": "tt8106576",
+      "description": "A documentary investigating the medical device industry through the experiences of patients and campaigners.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt8106576/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt8106576/img"
+    },
+    {
+      "title": "Sugar Coated",
+      "year": "2015",
+      "mediaType": "movie",
+      "imdbId": "tt4425138",
+      "description": "A documentary about the sugar industry, its marketing and debates over its influence on public health research.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt4425138/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt4425138/img"
+    },
+    {
+      "title": "The Devil We Know",
+      "year": "2018",
+      "mediaType": "movie",
+      "imdbId": "tt7689910",
+      "description": "A documentary following a community investigating chemical pollution linked to the manufacture of Teflon.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt7689910/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt7689910/img"
+    },
+    {
+      "title": "Dark Money",
+      "year": "2018",
+      "mediaType": "movie",
+      "imdbId": "tt6633182",
+      "description": "A documentary following efforts in Montana to investigate untraceable political spending.",
+      "posterUrl": "https://images.metahub.space/poster/small/tt6633182/img",
+      "backgroundUrl": "https://images.metahub.space/background/medium/tt6633182/img"
+    }
+  ]
+}

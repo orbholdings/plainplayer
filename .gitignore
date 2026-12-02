@@ -1,0 +1,23 @@
+1749355 total
+/.gradle/
+/local.properties
+/app/build/
+*.iml
+/.idea/
+/build/
+**/build/
+.gradle/
+.kotlin/
+/signing/
+*.jks
+*.keystore
+*.pkcs12
+*.p12
+*.pem
+*.key
+*.apk
+*.aab
+.env
+.env.*
+!.env.example
+local.properties

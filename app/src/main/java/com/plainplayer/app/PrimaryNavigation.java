@@ -69,7 +69,7 @@ final class PrimaryNavigation {
             case "music": i = new Intent(a, MusicActivity.class); break;
             case "online":
                 if (new ProfileStore(a).active().child) return;
-                i = new Intent(a, OnlineVideoActivity.class); break;
+                i = NativeTubeHaus.enabled(a) ? NativeTubeHaus.playerIntent(a, null) : new Intent(a, OnlineVideoActivity.class); break;
             case "library": case "offline":
                 i = new Intent(a, TorBoxActivity.class).putExtra(TorBoxActivity.EXTRA_OPEN_TAB, tab); break;
             case "more":

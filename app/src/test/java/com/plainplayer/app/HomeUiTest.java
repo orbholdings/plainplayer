@@ -148,7 +148,7 @@ public final class HomeUiTest {
         ((View) title.getParent()).performClick();
         Intent next = shadowOf(activity).getNextStartedActivity();
         assertNotNull(next);
-        assertEquals(OnlineVideoActivity.class.getName(), next.getComponent().getClassName());
+        assertEquals(NativeTubeHaus.PLAYER, next.getComponent().getClassName());
     }
 
     @Test public void homeSearchSurvivesAnAsynchronousShelfRedraw() {

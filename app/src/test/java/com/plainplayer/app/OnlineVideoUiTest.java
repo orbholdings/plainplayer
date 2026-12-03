@@ -36,6 +36,7 @@ public class OnlineVideoUiTest {
             edit(add.getWindow().getDecorView(), "Name (optional)").setText("Trailer");
             add.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
             button(a, "▶  Trailer").performClick();
+            button(a, "Load YouTube player").performClick();
             assertNotNull(find(a.getWindow().getDecorView(), WebView.class, null));
             assertNotNull(button(a, "Open in YouTube"));
             assertNull(find(a.getWindow().getDecorView(), TextView.class, "Open in TubeHaus"));
@@ -121,6 +122,23 @@ public class OnlineVideoUiTest {
             ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals(ID, store.videos().get(0).id());
+        }
+    }
+
+    @Test public void builtInTubeHausReceivesTheExactLinkInTheSamePackage() throws Exception {
+        var context = RuntimeEnvironment.getApplication();
+        new OnlineVideoStore(context, "default").put(ID, "Saved");
+        try (var session = Robolectric.buildActivity(OnlineVideoActivity.class).setup()) {
+            var a = session.get();
+            button(a, "Browse built-in TubeHaus").performClick();
+            Intent landing = shadowOf(a).getNextStartedActivity();
+            assertEquals(a.getPackageName(), landing.getComponent().getPackageName());
+            assertEquals(NativeTubeHaus.PLAYER, landing.getComponent().getClassName());
+            button(a, "▶  Saved").performClick();
+            button(a, "Play in built-in TubeHaus").performClick();
+            Intent playing = shadowOf(a).getNextStartedActivity();
+            assertEquals(NativeTubeHaus.PLAYER, playing.getComponent().getClassName());
+            assertEquals(OnlineVideoLink.watchUrl(ID), playing.getDataString());
         }
     }
 

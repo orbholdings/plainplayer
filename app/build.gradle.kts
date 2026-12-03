@@ -11,8 +11,8 @@ android {
         applicationId = "com.plainplayer.app"
         minSdk = 23
         targetSdk = 36
-        versionCode = 46
-        versionName = "3.4.3"
+        versionCode = 48
+        versionName = "3.5.0"
     }
 
     val releaseSigningEnv = listOf(
@@ -61,6 +61,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":tubehaus-native"))
     implementation("org.jsoup:jsoup:1.21.2")
     val media3Version = "1.11.0"
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")

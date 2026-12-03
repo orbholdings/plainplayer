@@ -2,8 +2,7 @@
 
 PlainPlayer is a free, local-first Android audio and video player built on Media3.
 It runs on Android phones and Android TV, plays your own files without an account, and supports optional online sources.
-The current 3.4.3 preview adds a persistent bottom bar, a device music library, and a saved YouTube shelf with an optional handoff to TubeHaus.
-The native TubeHaus edition is not included in this build. For setup and device limitations, see [Online Video](ONLINE-VIDEO-UPDATE.md) and [Music](MUSIC-UPDATE.md).
+PlainPlayer 3.5.0 adds the TubeHaus video library directly to **Online Video** on Android 7.1 and later in the default profile. It updates regular PlainPlayer instead of installing alongside it. See [TubeHaus and upgrade testing](TUBEHAUS.md), [Online Video](ONLINE-VIDEO-UPDATE.md), and [Music](MUSIC-UPDATE.md).
 Version 3.3.0 adds a December Christmas cinema banner and a 25-door advent calendar,
 with daily film reveals, TV remote support and per-profile opened-door history.
 See CHRISTMAS-UPDATE.md for installation and behaviour.
@@ -553,5 +552,4 @@ PlainPlayer is free. If you find it useful and want to support development, [buy
 ## Licence
 
 PlainPlayer source is licensed under the [GNU General Public License, version 3](LICENSE).
-Third-party libraries retain their own licences and notices. This version opens TubeHaus as
-a separate app when requested; it does not include or distribute the TubeHaus engine.
+Third-party libraries retain their own licences and notices. This release includes a modified copy of TubeHaus Android, with its original GPLv3 licence kept in the module.

@@ -35,7 +35,9 @@ public final class ShareVideoActivity extends Activity {
                         int count = new OnlineVideoStore(this, profile.id).importIds(ids);
                         Toast.makeText(this, count == 0 ? "Already saved, or the shelf is full." :
                                 count == 1 ? "Saved to Online Video." : "Saved " + count + " videos.", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(this, OnlineVideoActivity.class)
+                        if (NativeTubeHaus.enabled(this)) startActivity(NativeTubeHaus.playerIntent(this, null)
+                                .putExtra("com.plainplayer.app.extra.SHOW_NATIVE_WATCH_LATER", true));
+                        else startActivity(new Intent(this, OnlineVideoActivity.class)
                                 .putExtra(OnlineVideoActivity.EXTRA_SHOW_SHELF, true)
                                 .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                     } catch (Exception e) {

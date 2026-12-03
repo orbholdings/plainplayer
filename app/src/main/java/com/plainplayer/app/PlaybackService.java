@@ -245,6 +245,7 @@ public final class PlaybackService extends MediaLibraryService {
         librarySession = new MediaLibrarySession.Builder(
                 this, player, new LibraryCallback())
                 .setSessionActivity(sessionActivity)
+                .setId("plainplayer-library")
                 .build();
 
         syncLocalRemoteServer();

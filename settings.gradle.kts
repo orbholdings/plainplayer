@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PlainPlayer"
 include(":app")
+include(":tubehaus-native")

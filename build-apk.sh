@@ -5,7 +5,7 @@ PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 GRADLE_VERSION="8.13"
 GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"
 OUTPUT_DIR="$PROJECT_DIR/app/build/outputs/apk/release"
-FINAL_APK="$OUTPUT_DIR/PlainPlayer-v3.4.3.apk"
+FINAL_APK="$OUTPUT_DIR/PlainPlayer-v3.5.0.apk"
 
 if [[ -z "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}" ]]; then
     echo "Set ANDROID_SDK_ROOT or ANDROID_HOME to an Android SDK containing API 36."
@@ -47,7 +47,7 @@ fi
 if [[ -n "${PLAINPLAYER_KEYSTORE_FILE:-}" ]]; then
     install -m 0644 "$OUTPUT_DIR/app-release.apk" "$FINAL_APK"
 else
-    FINAL_APK="$OUTPUT_DIR/PlainPlayer-v3.4.3-unsigned.apk"
+    FINAL_APK="$OUTPUT_DIR/PlainPlayer-v3.5.0-unsigned.apk"
     install -m 0644 "$OUTPUT_DIR/app-release-unsigned.apk" "$FINAL_APK"
 fi
 

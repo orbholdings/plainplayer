@@ -25,6 +25,12 @@
   <img src="docs/images/online-video-android.jpg" width="310" alt="PlainPlayer's Online Video screen on Android, showing Browse, Subscriptions and Watch Later above the shared bottom navigation">
 </p>
 
+## Connect your TorBox account (optional)
+
+Already use TorBox? In [TorBox Settings](https://torbox.app/settings), go to **Account → API Key** and copy your key. In PlainPlayer, open **Library**, paste it into **TorBox API token**, then choose **Test & Connect**. Your completed TorBox files will appear in **Library**.
+
+You don't need TorBox to play local files or use Online Video. [See the full TorBox setup steps](USER-GUIDE.md#connect-your-torbox-account).
+
 ## A few things to know
 
 - **Android 6+** runs the base app. The built-in TubeHaus screen requires **Android 7.1+**, and picture-in-picture requires **Android 8+** and device permission.

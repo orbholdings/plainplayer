@@ -225,6 +225,7 @@ public final class SettingsActivity extends Activity {
     private void activateProfile(final ProfileStore.Profile profile) {
         if (!profile.hasPin()) {
             profileStore.activate(profile.id, "");
+            if (!NativeTubeHaus.enabled(this)) NativeTubeHaus.stop(this);
             playerPreferences = new PlayerPreferences(this);
             render();
             return;
@@ -242,6 +243,7 @@ public final class SettingsActivity extends Activity {
                                     "That PIN was not correct.", Toast.LENGTH_LONG).show();
                             return;
                         }
+                        if (!NativeTubeHaus.enabled(SettingsActivity.this)) NativeTubeHaus.stop(SettingsActivity.this);
                         playerPreferences = new PlayerPreferences(SettingsActivity.this);
                         render();
                     }
@@ -279,7 +281,8 @@ public final class SettingsActivity extends Activity {
                                     name.getText().toString(),
                                     child.isChecked(),
                                     pin.getText().toString());
-                            playerPreferences = new PlayerPreferences(SettingsActivity.this);
+                            if (!NativeTubeHaus.enabled(SettingsActivity.this)) NativeTubeHaus.stop(SettingsActivity.this);
+                        playerPreferences = new PlayerPreferences(SettingsActivity.this);
                             render();
                         } catch (RuntimeException error) {
                             Toast.makeText(SettingsActivity.this,

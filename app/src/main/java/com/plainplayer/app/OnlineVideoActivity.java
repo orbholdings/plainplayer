@@ -186,15 +186,28 @@ public final class OnlineVideoActivity extends Activity {
         add(label("Save YouTube links for trailers, music videos and more. Links stay on this device.", 15, MUTED, false), 8);
         TextView addLink = action("＋  Add YouTube link", true, () -> edit(null));
         add(addLink, 16);
+        if (NativeTubeHaus.enabled(this))
+            add(action("Browse built-in TubeHaus", true, () -> openNative(null)), 8);
         add(action("Open YouTube Watch Later", false, this::openWatchLater), 8);
         add(action("Import links or a playlist file", false, this::showImport), 8);
+        String crashReport = app.tubehaus.android.NativeStartupReport.read(this);
+        if (crashReport != null && !crashReport.isEmpty()) {
+            add(action("Copy TubeHaus crash details", false, () -> {
+                android.content.ClipboardManager clipboard =
+                        (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("TubeHaus crash details", crashReport));
+                    message("Crash details copied. Nothing was sent.");
+                }
+            }), 8);
+        }
         if (videos.isEmpty()) {
             add(label("Paste a video link to start your shelf.", 15, MUTED, false), 24);
         }
         for (OnlineVideoStore.Video video : videos) {
             TextView open = action("▶  " + video.title(), false, () -> {
                 selected = video.id();
-                render(true);
+                render(!NativeTubeHaus.enabled(this));
             });
             open.setMaxLines(2);
             open.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -207,6 +220,8 @@ public final class OnlineVideoActivity extends Activity {
         add(action("‹  Saved videos", false, this::onBackPressed), 0);
         add(label(video.title(), 24, TEXT, true), 14);
         add(label("YouTube", 13, MUTED, true), 3);
+        if (NativeTubeHaus.enabled(this))
+            add(action("Play in built-in TubeHaus", true, () -> openNative(video.id())), 12);
         if (loadPlayer) addPlayer(video.id());
         else {
             int seconds = store.position(video.id());
@@ -310,6 +325,13 @@ public final class OnlineVideoActivity extends Activity {
                     || "consent.youtube.com".equals(uri.getHost())) open(new Intent(Intent.ACTION_VIEW, uri));
         }
         return true;
+    }
+
+    private void openNative(String id) {
+        if (!NativeTubeHaus.enabled(this)) return;
+        if (player != null) checkpoint(true);
+        if (!open(NativeTubeHaus.playerIntent(this, id)))
+            message("The built-in TubeHaus screen couldn't open. Try the official player.");
     }
 
     private void openYouTube(String id) {

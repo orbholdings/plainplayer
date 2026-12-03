@@ -12,4 +12,4 @@ In December, tap the red-and-green Christmas banner at the top of the home scree
 - Calendar and film list work offline; finding a film through the existing watch screen requires its usual connection.
 - The banner is seasonal and disappears outside December. All 25 doors remain available through 31 December.
 
-The source archive includes the existing development signing key used by previous versions. Keep the archive private.
+Public source archives do not include signing credentials. Use the signed APK from [GitHub Releases](https://github.com/orbholdings/plainplayer/releases) for an in-place upgrade.

@@ -1,5 +1,7 @@
 # PlainPlayer 3.4.1 preview: Online Video
 
+These are historical notes about the saved-link shelf. For the built-in TubeHaus player introduced in 3.5.0, see the [current user guide](USER-GUIDE.md#use-online-video-and-watch-later).
+
 Open **Online Video** on Home. Choose **Add YouTube link**, paste the link for a single video, optionally name it, and save. On TV you can also type the 11-character video ID using the remote. Select the saved item and press Play in the official embedded YouTube player. If embedding is unavailable, select **Open in YouTube**. If the standalone TubeHaus app is installed and advertises support for the link, the same screen shows **Open in TubeHaus**.
 
 Saved links live on the device, separately for each adult profile. The shelf is unavailable in child profiles. PlainPlayer doesn't download YouTube audio or video or send saved links to a server. The official YouTube player needs internet and can show ads. Some videos can't be embedded. The existing Music library and offline import are separate. No YouTube API key or TubeHaus server is required for this feature.

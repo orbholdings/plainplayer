@@ -7,8 +7,9 @@
 3. [Use Online Video and Watch Later](#use-online-video-and-watch-later)
 4. [Manage playlists, profiles and backups](#manage-playlists-profiles-and-backups)
 5. [Playback, subtitles and the TV remote](#playback-subtitles-and-the-tv-remote)
-6. [Optional online sources, Cast and Android Auto](#optional-online-sources-cast-and-android-auto)
-7. [Troubleshoot](#troubleshoot)
+6. [Connect your TorBox account](#connect-your-torbox-account)
+7. [Optional online sources, Cast and Android Auto](#optional-online-sources-cast-and-android-auto)
+8. [Troubleshoot](#troubleshoot)
 
 ## Install or update
 
@@ -59,11 +60,20 @@
 - On TV, use the remote to select **Audio** or **Subs**. Back returns to your library or playlist. If an older box gives sound but no picture, try another file or a lower-resolution source; decoding depends on the device.
 - In December, the **Christmas Cinema** banner on Home opens the seasonal film calendar. It provides ideas, not bundled films. See [Christmas Cinema](CHRISTMAS-UPDATE.md).
 
+## Connect your TorBox account
+
+TorBox is optional. PlainPlayer connects to an account you already have; you don't enter your TorBox email or password in PlainPlayer.
+
+1. Sign in to TorBox in your browser. Open [TorBox Settings](https://torbox.app/settings), then choose **Account → API Key → Copy API Key**. TorBox calls it an API key; PlainPlayer’s field calls it an API token.
+2. In PlainPlayer, open **Library**. Paste the key into **TorBox API token** on the **Connect TorBox** screen, then select **Test & Connect**. If you're already connected and want to replace the key, select **Token** in the Library header.
+3. Open a completed item from **Library**. Choose **Play** to stream it or **Save offline** if you want a copy on this device.
+
+If the connection fails, copy the current key again and make sure you paste the whole value. Keep the key private: don't include it in screenshots, GitHub issues or messages. PlainPlayer encrypts it on the device and does not include it in its backups.
+
 ## Optional online sources, Cast and Android Auto
 
 | Feature | How to start |
 | --- | --- |
-| **TorBox** | Open **Library**, enter your own TorBox API token and choose **Test & Connect**. Browse completed files, select **Play** or **Save offline**, or use Search to look up a title. Keep the token private. Use only sources you have permission to access. See [TorBox details](TORBOX.md). |
 | **Smart Search** | In Search, use a title, IMDb link/ID, or a plain-language request. Adding your OpenRouter key via **AI** is optional; the app's basic search remains available without it. |
 | **App-only WireGuard** | Go to **More → Settings and backups → Private VPN**, import a compatible `.conf`, and approve Android's VPN prompt. It routes PlainPlayer only, not your whole device or a separate Cast receiver. See the [VPN guide](VPN.md). |
 | **Google Cast** | Tap the Cast icon and choose a compatible receiver on the same Wi-Fi network. The receiver needs to be able to fetch and decode the stream. Local and app-private downloads, and downloaded subtitle files, do not cast via the standard receiver. |

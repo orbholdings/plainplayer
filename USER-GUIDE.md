@@ -29,6 +29,7 @@
 
 **Coming from the separate TubeHaus preview:** It has its own data and won't be replaced by regular PlainPlayer. Make a TubeHaus export in the preview, then import it in the regular app's built-in Online Video section. For the base app use Android 6 or later; built-in Online Video requires Android 7.1+ and the default adult profile.
 
+
 ## Play files and build a music library
 
 - **Play one file:** From **Home**, choose **More → Open a local file** and pick an audio or video file in Android's picker.
@@ -45,6 +46,15 @@
 5. On Android 8 and up, allow picture-in-picture for PlainPlayer in Android settings, start a video in the built-in player, and press Home. For screen-off audio, turn on **Background play** in Online Video settings, start playback and lock the screen. The original official player may behave differently; playback depends on the video and device.
 
 **Your official YouTube Watch Later list does not sync.** Use **Open YouTube Watch Later** in the original shelf to open it in YouTube, or import a compatible export if you have one. See [TubeHaus notes](TUBEHAUS.md) for limitations and attribution.
+
+### Download a video or just its audio
+
+1. In **Online Video**, play a supported video you have permission to save.
+2. Tap **Download** under the video. Pick **Video** and a quality, or **Audio only**.
+3. Open **Online Video → Video library → Downloads** to play your saved copy. You can also tap the progress or **Downloaded** button under that video.
+4. To keep a separate file in Android’s Downloads or another folder, open the saved item’s menu and choose **Save to Files**. PlainPlayer uses the original file format (such as MP4, M4A or WebM), not MP3 conversion.
+
+These downloads are for the built-in TubeHaus player. This is not a general downloader for X/Twitter or other websites, and live streams are not supported.
 
 ## Manage playlists, profiles and backups
 

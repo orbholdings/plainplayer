@@ -107,6 +107,32 @@ class MainActivity : ComponentActivity() {
         if (uri == null) return@registerForActivityResult done(false)
         done(runCatching { contentResolver.openOutputStream(uri)!!.use { it.write(bytes) } }.isSuccess)
     }
+    private var pendingDownloadCopy: Pair<String, (Boolean?) -> Unit>? = null
+    private val downloadSaver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val (source, done) = pendingDownloadCopy ?: return@registerForActivityResult
+        pendingDownloadCopy = null
+        val uri = result.data?.data
+        if (result.resultCode != RESULT_OK || uri == null) return@registerForActivityResult done(null)
+        lifecycleScope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    java.io.File(source).inputStream().use { input ->
+                        checkNotNull(contentResolver.openOutputStream(uri, "wt")).use { output -> input.copyTo(output) }
+                    }
+                }.isSuccess
+            }
+            done(ok)
+        }
+    }
+
+    fun copyDownload(path: String, name: String, mime: String, done: (Boolean?) -> Unit) {
+        if (pendingDownloadCopy != null) return done(false)
+        pendingDownloadCopy = path to done
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime)
+            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name)
+        runCatching { downloadSaver.launch(intent) }.onFailure { pendingDownloadCopy = null; done(false) }
+    }
+
     private val opener = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val done = pendingOpen ?: return@registerForActivityResult
         pendingOpen = null
@@ -172,7 +198,7 @@ class MainActivity : ComponentActivity() {
             // the window's "go small on Home" follows what plays: a video yes, music (only sound) no
             kotlinx.coroutines.flow.combine(
                 state.player.state.map { it.playing }.distinctUntilChanged(),
-                androidx.compose.runtime.snapshotFlow { listOf(state.playback.video?.id, state.playback.music, state.playback.withVideo, state.casting.link != null) },
+                androidx.compose.runtime.snapshotFlow { listOf(state.playback.video?.id, state.playback.music, state.playback.withVideo, state.playback.drivingMode, state.casting.link != null) },
             ) { _, _ -> }.collect { if (Build.VERSION.SDK_INT >= 26) runCatching { setPictureInPictureParams(pipParams()) } }
         }
         val usePlainChrome = tube.embeddedInPlainPlayer
@@ -393,7 +419,7 @@ class MainActivity : ComponentActivity() {
     /** a video on screen and playing; a song from the Music tab is only sound and keeps playing behind
      *  other apps (a black picture-in-picture window for it was no use), unless its video is shown */
     private fun watchingVideo() = state.playback.video != null && state.casting.link == null && state.player.state.value.playing &&
-        (!state.playback.music || state.playback.withVideo) && pipOnLeave()
+        !state.playback.drivingMode && (!state.playback.music || state.playback.withVideo) && pipOnLeave()
 
     /** a TV goes small on leaving only with Background play on: off, a TV's own menus (Philips' picture settings,
      *  which count as leaving) put the video in a corner and its settings couldn't be changed for TubeHaus (#207) */
@@ -408,7 +434,7 @@ class MainActivity : ComponentActivity() {
 
     /** the player's picture-in-picture button */
     fun startPip() {
-        if (Build.VERSION.SDK_INT >= 26) runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }
+        if (!state.playback.drivingMode && Build.VERSION.SDK_INT >= 26) runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }
     }
 
     override fun onUserLeaveHint() {
@@ -431,7 +457,7 @@ class MainActivity : ComponentActivity() {
         state.store.flush()
         // background play is off: pause when the app goes away (but not into picture-in-picture)
         // (music always keeps playing, as a music app does)
-        if (!state.store.settings.value.backgroundPlay && !state.pip && !state.playback.music) state.platform.player.pause()
+        if (!state.store.settings.value.backgroundPlay && !state.pip && !state.playback.music && !state.playback.drivingMode) state.platform.player.pause()
     }
 
     override fun onDestroy() {

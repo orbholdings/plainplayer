@@ -45,6 +45,47 @@ public class NativeTubeHausLaunchTest {
         }
     }
 
+    @Test public void audioOnlyDisablesVideoOutputWithoutReplacingTheMediaItem() {
+        var application = (PlainPlayerTubeApp) RuntimeEnvironment.getApplication();
+        var player = application.getPlatform().getAndroidPlayer();
+        var exo = player.getExo();
+        var item = androidx.media3.common.MediaItem.fromUri("file:///test.mp4");
+        exo.setMediaItem(item, 1200);
+        exo.pause();
+        try {
+            assertTrue(player.setLocalAudioOnly(true));
+            assertTrue(player.getState().getValue().getVideoOutputDisabled());
+            assertTrue(exo.getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO));
+            assertFalse(exo.getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_AUDIO));
+            assertEquals(item, exo.getCurrentMediaItem());
+            assertEquals(1200L, exo.getCurrentPosition());
+            assertFalse(exo.getPlayWhenReady());
+            assertTrue(player.setLocalAudioOnly(false));
+            assertFalse(player.getState().getValue().getVideoOutputDisabled());
+            assertFalse(exo.getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO));
+            assertEquals(item, exo.getCurrentMediaItem());
+            assertEquals(1200L, exo.getCurrentPosition());
+            assertFalse(exo.getPlayWhenReady());
+        } finally {
+            player.stop();
+        }
+    }
+
+    @Test public void exportingAudioUsesAndroidFilePickerWithItsActualFormat() {
+        var context = RuntimeEnvironment.getApplication();
+        shadowOf(context).declareComponentUnbindable(
+                new ComponentName(context, "app.tubehaus.android.PlaybackService"));
+        try (var lifecycle = Robolectric.buildActivity(app.tubehaus.android.MainActivity.class).setup()) {
+            var activity = lifecycle.get();
+            activity.copyDownload("/unused/test.m4a", "Interview.m4a", "audio/mp4", ok -> kotlin.Unit.INSTANCE);
+            var outgoing = shadowOf(activity).getNextStartedActivityForResult().intent;
+            assertEquals(Intent.ACTION_CREATE_DOCUMENT, outgoing.getAction());
+            assertEquals("audio/mp4", outgoing.getType());
+            assertEquals("Interview.m4a", outgoing.getStringExtra(Intent.EXTRA_TITLE));
+            assertTrue(outgoing.hasCategory(Intent.CATEGORY_OPENABLE));
+        }
+    }
+
     @Test public void sharedOnlineBarRoutesDirectlyToMainLibrary() {
         var application = (PlainPlayerTubeApp) RuntimeEnvironment.getApplication();
         try (var session = Robolectric.buildActivity(SettingsActivity.class).setup()) {

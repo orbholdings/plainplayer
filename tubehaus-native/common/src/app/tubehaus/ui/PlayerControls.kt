@@ -130,8 +130,16 @@ import kotlinx.coroutines.delay
 @Composable
 fun VideoArea(app: AppState, modifier: Modifier = Modifier, fullscreen: Boolean = false, sideGestures: Boolean = false, controls: Boolean = true) {
     Box(modifier.background(Color.Black)) {
-        app.player.View(Modifier.fillMaxSize())
+        if (app.playback.drivingMode) AudioOnlyBackdrop(Modifier.fillMaxSize())
+        else app.player.View(Modifier.fillMaxSize())
         if (controls) Controls(app, fullscreen, sideGestures)
+    }
+}
+
+@Composable
+internal fun AudioOnlyBackdrop(modifier: Modifier = Modifier) {
+    Box(modifier.background(Color.Black).padding(bottom = 28.dp), contentAlignment = Alignment.BottomCenter) {
+        Text(tr("Audio only"), color = Color.White, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -680,7 +688,7 @@ private fun TouchOverlay(
             }
             // phones and tablets: Screenshot and Volume boost, each one switched on in Settings
             PlayerExtras(app, st, iconSize = 24)
-            if (app.platform.canPip && app.casting.link == null)
+            if (app.platform.canPip && !app.playback.drivingMode && app.casting.link == null)
                 IconButton(onClick = { app.platform.startPip() }) { Icon(Sym.Pip.outline, tr("Picture in picture"), tint = Color.White) }
             CastButton(app) { poke() }
             CaptionsButton(app, st) { poke() }
@@ -913,7 +921,7 @@ private fun MouseOverlay(
                 CastButton(app, iconSize = 26)
                 CaptionsButton(app, st) {}
                 // the computer: picture in picture, the window made small over the others (not while full screen)
-                if (app.platform.canPip && !fullscreen && app.casting.link == null)
+                if (app.platform.canPip && !app.playback.drivingMode && !fullscreen && app.casting.link == null)
                     Bar(Sym.Pip.outline, tr("Picture in picture")) { app.platform.startPip() }
                 Box {
                     Bar(Sym.Settings.fill, tr("Settings")) { setSettings(!settings) }
@@ -1293,6 +1301,20 @@ internal fun ColumnScope.SettingsPages(app: AppState, pageState: androidx.compos
             }
             SheetHeader(tr("Playback"))
             SheetGroup(app) {
+            if (app.platform.name == "android") {
+                SheetRow(Sym.VolumeUp.outline, tr("Audio only (driving)"), tr(if (pb.drivingMode) "On" else "Off")) {
+                    pb.applyDrivingMode(!pb.drivingMode)
+                    dismiss()
+                }
+            }
+            if (!pb.music) {
+                val settings = app.store.settings.state.collectAsState().value
+                SheetRow(Sym.Replay.outline, tr("Autoplay related videos"), tr(if (settings.autoplay) "On" else "Off")) {
+                    app.store.settings.update { it.copy(autoplay = !settings.autoplay) }
+                    if (settings.autoplay && pb.upNext != null) pb.cancelUpNext()
+                    if (!settings.autoplay && settings.calm) app.toast(tr("Calm mode prevents automatic playback"))
+                }
+            }
             SheetRow(Sym.Speed.outline, tr("Speed"), if (st.speed == 1f) tr("Normal") else "${st.speed}x") { page = "s" }
             if (app.fullscreen && !pb.music) SheetRow(Sym.Fullscreen.outline, tr("Fill screen"), tr(if (pb.fillScreen) "On" else "Off")) { pb.fillScreen = !pb.fillScreen; dismiss() }
             if (app.fullscreen && app.platform.touch) SheetRow(Sym.Lock.outline, tr("Lock screen"), "") { pb.locked = true; dismiss(); app.toast(tr("Screen locked")) }

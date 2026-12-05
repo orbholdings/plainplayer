@@ -68,6 +68,8 @@ interface Platform {
     fun newWindow(v: app.tubehaus.engine.Video, queue: List<app.tubehaus.engine.Video>): Boolean = false
     /** asks where to save [bytes]; calls [done] with true when written */
     fun saveFile(name: String, mime: String, bytes: ByteArray, done: (Boolean) -> Unit)
+    val canCopyDownload: Boolean get() = false
+    fun copyDownload(path: String, name: String, mime: String, done: (Boolean?) -> Unit) { done(false) }
     /** lets the user pick a file; calls [done] with its text (null when cancelled) */
     fun openTextFile(done: (String?) -> Unit)
     /** lets the user pick one file or several; calls [done] with each one's name and text (none when cancelled) */
@@ -148,6 +150,7 @@ data class PlayerState(
     val videoId: String? = null,
     val playing: Boolean = false,
     val buffering: Boolean = false,
+    val videoOutputDisabled: Boolean = false,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     /** how far ahead is already downloaded */
@@ -203,6 +206,8 @@ data class PlayOptions(
 interface VideoPlayer {
     val state: StateFlow<PlayerState>
     fun load(s: Stream, o: PlayOptions)
+    /** Change video track selection without replacing the current item, when supported. */
+    fun setLocalAudioOnly(enabled: Boolean): Boolean = false
     fun play()
     fun pause()
     fun seekTo(ms: Long)

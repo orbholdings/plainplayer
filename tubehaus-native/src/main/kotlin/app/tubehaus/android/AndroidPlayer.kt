@@ -419,7 +419,7 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
         translateTo = if (o.captions != null && o.captionLang != null && o.captions.lang.substringBefore('-') != o.captionLang) o.captionLang else null
         loadedCaption = caption ?: o.standbyCaption
         loadedTranslate = if (caption != null) translateTo else o.standbyTranslate
-        st.value = PlayerState(videoId = s.id, buffering = true, speed = o.speed, captions = caption, captionsTranslated = translateTo)
+        st.value = PlayerState(videoId = s.id, buffering = true, videoOutputDisabled = noPicture || o.audioOnly, speed = o.speed, captions = caption, captionsTranslated = translateTo)
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
             .setMinVideoSize(0, 0)
             .setMaxVideoSize(Int.MAX_VALUE, o.maxHeight)
@@ -530,8 +530,16 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
         if (car) pictureTracks()
     }
 
+    override fun setLocalAudioOnly(enabled: Boolean): Boolean {
+        opts = opts.copy(audioOnly = enabled)
+        pictureTracks()
+        return true
+    }
+
     private fun pictureTracks() {
         val off = noPicture || opts.audioOnly
+        // Track disabling can leave the last frame on a SurfaceView. Unmount the surface too.
+        st.update { it.copy(videoOutputDisabled = off) }
         if (exo.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
     }
@@ -646,6 +654,7 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
     @Composable
     override fun View(modifier: Modifier) {
         val s by state.collectAsState()
+        if (s.videoOutputDisabled) return
         AndroidView(
             factory = { c ->
                 // Android 14+: a SurfaceView, which follows the page's moves and scale there (and is

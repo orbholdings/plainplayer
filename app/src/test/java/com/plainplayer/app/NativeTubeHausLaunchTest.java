@@ -71,6 +71,21 @@ public class NativeTubeHausLaunchTest {
         }
     }
 
+    @Test public void exportingAudioUsesAndroidFilePickerWithItsActualFormat() {
+        var context = RuntimeEnvironment.getApplication();
+        shadowOf(context).declareComponentUnbindable(
+                new ComponentName(context, "app.tubehaus.android.PlaybackService"));
+        try (var lifecycle = Robolectric.buildActivity(app.tubehaus.android.MainActivity.class).setup()) {
+            var activity = lifecycle.get();
+            activity.copyDownload("/unused/test.m4a", "Interview.m4a", "audio/mp4", ok -> kotlin.Unit.INSTANCE);
+            var outgoing = shadowOf(activity).getNextStartedActivityForResult().intent;
+            assertEquals(Intent.ACTION_CREATE_DOCUMENT, outgoing.getAction());
+            assertEquals("audio/mp4", outgoing.getType());
+            assertEquals("Interview.m4a", outgoing.getStringExtra(Intent.EXTRA_TITLE));
+            assertTrue(outgoing.hasCategory(Intent.CATEGORY_OPENABLE));
+        }
+    }
+
     @Test public void sharedOnlineBarRoutesDirectlyToMainLibrary() {
         var application = (PlainPlayerTubeApp) RuntimeEnvironment.getApplication();
         try (var session = Robolectric.buildActivity(SettingsActivity.class).setup()) {

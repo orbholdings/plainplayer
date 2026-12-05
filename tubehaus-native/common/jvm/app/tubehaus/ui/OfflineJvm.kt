@@ -138,14 +138,14 @@ class Offline(private val app: AppState) {
 
     /** [track] = an audio track other than the original; [caption] = captions to keep with it */
     /** [audioOnly] a song: only its sound, one small .m4a (the music player's save button) */
-    fun start(v: Video, maxHeight: Int, track: String? = null, caption: Caption? = null, audioOnly: Boolean = false) {
+    fun start(v: Video, maxHeight: Int, track: String? = null, caption: Caption? = null, audioOnly: Boolean = false, watchAudio: Boolean = false) {
         if (has(v.id) || downloading(v.id)) return
         progress[v.id] = 0f
         pending[v.id] = v
         app.toast(tr("Downloading: {t}").replace("{t}", v.title))
         jobs[v.id] = app.scope.launch {
             try {
-                val got = slots.withPermit { withContext(Dispatchers.IO) { if (audioOnly) downloadSound(v) else download(v, maxHeight, track, caption) } }
+                val got = slots.withPermit { withContext(Dispatchers.IO) { if (audioOnly) downloadSound(v, track).copy(watchAudio = watchAudio) else download(v, maxHeight, track, caption) } }
                 index.update { it.copy(items = it.items + (v.id to got)) }
                 app.toast(if (caption != null && got.caption == null) tr("The captions couldn't be added, the video was saved without them")
                     else tr("Saved for offline: {t}").replace("{t}", got.title))
@@ -174,6 +174,29 @@ class Offline(private val app: AppState) {
                 else Mux.join(File(dir, s.video.file), File(dir, s.audio.file), out)
                 out.absolutePath
             }.getOrNull())
+        }
+    }
+
+    /** Copy the already-downloaded single file via Android's document picker. */
+    fun copyToFiles(id: String) {
+        val s = index.value.items[id] ?: return
+        if (s.video.file != s.audio.file) {
+            app.toast(tr("Download this video again to save it as one file."))
+            return
+        }
+        val file = runCatching {
+            val root = dir.canonicalFile
+            File(root, s.video.file).canonicalFile.takeIf {
+                it.path.startsWith(root.path + File.separator) && it.isFile
+            }
+        }.getOrNull()
+        if (file == null) {
+            app.toast(tr("The download file is missing."))
+            return
+        }
+        val target = downloadExport(s.title, file.extension, s.video.mime.startsWith("audio/"))
+        app.platform.copyDownload(file.path, target.first, target.second) { ok ->
+            if (ok != null) app.toast(tr(if (ok) "Saved to Files" else "Could not save the file"))
         }
     }
 
@@ -224,11 +247,11 @@ class Offline(private val app: AppState) {
     }
 
     /** a song's sound alone: the best mp4 (AAC) track, which every player opens, saved as one file */
-    private suspend fun downloadSound(v: Video): SavedVideo {
+    private suspend fun downloadSound(v: Video, track: String?): SavedVideo {
         val s = YouTube.stream(v.id)
         if (s.live) error(tr("Live streams can't be downloaded"))
         val usable = s.audio.filter { it.indexRange != null && !it.drc }
-        val main = usable.filter { it.audioDefault }.ifEmpty { usable }
+        val main = usable.filter { track != null && it.audioTrack == track }.ifEmpty { usable.filter { it.audioDefault }.ifEmpty { usable } }
         val audio = (main.filter { it.mime.endsWith("mp4") }.ifEmpty { main }).maxByOrNull { it.bitrate } ?: error(tr("This video can't be downloaded"))
         val folder = File(dir, v.id).apply { deleteRecursively(); mkdirs() }
         val name = "${v.id}/${v.id}.${ext(audio)}"

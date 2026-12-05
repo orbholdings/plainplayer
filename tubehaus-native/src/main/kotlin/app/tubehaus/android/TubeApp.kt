@@ -147,6 +147,11 @@ class AndroidPlatform(private val app: Application) : Platform {
         activity?.saveFile(name, mime, bytes, done) ?: done(false)
     }
 
+    override val canCopyDownload: Boolean get() = true
+    override fun copyDownload(path: String, name: String, mime: String, done: (Boolean?) -> Unit) {
+        activity?.copyDownload(path, name, mime, done) ?: done(false)
+    }
+
     override fun openTextFile(done: (String?) -> Unit) {
         activity?.openTextFile(done) ?: done(null)
     }

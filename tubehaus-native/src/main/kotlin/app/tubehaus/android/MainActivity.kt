@@ -107,6 +107,32 @@ class MainActivity : ComponentActivity() {
         if (uri == null) return@registerForActivityResult done(false)
         done(runCatching { contentResolver.openOutputStream(uri)!!.use { it.write(bytes) } }.isSuccess)
     }
+    private var pendingDownloadCopy: Pair<String, (Boolean?) -> Unit>? = null
+    private val downloadSaver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val (source, done) = pendingDownloadCopy ?: return@registerForActivityResult
+        pendingDownloadCopy = null
+        val uri = result.data?.data
+        if (result.resultCode != RESULT_OK || uri == null) return@registerForActivityResult done(null)
+        lifecycleScope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    java.io.File(source).inputStream().use { input ->
+                        checkNotNull(contentResolver.openOutputStream(uri, "wt")).use { output -> input.copyTo(output) }
+                    }
+                }.isSuccess
+            }
+            done(ok)
+        }
+    }
+
+    fun copyDownload(path: String, name: String, mime: String, done: (Boolean?) -> Unit) {
+        if (pendingDownloadCopy != null) return done(false)
+        pendingDownloadCopy = path to done
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime)
+            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name)
+        runCatching { downloadSaver.launch(intent) }.onFailure { pendingDownloadCopy = null; done(false) }
+    }
+
     private val opener = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val done = pendingOpen ?: return@registerForActivityResult
         pendingOpen = null

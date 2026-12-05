@@ -608,6 +608,7 @@ private fun Actions(app: AppState, v: Video, has: (String) -> Boolean) {
         a.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.35f, stiffness = 500f))
     }
     LazyRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (has("download") && !v.live && app.platform.canDownload) item { DownloadChip(app, v) }
         if (has("likes")) item {
           Box(Modifier.clip(RoundedCornerShape(20.dp))) {
             Row(Modifier.height(40.dp).background(MaterialTheme.colorScheme.surfaceVariant),
@@ -645,7 +646,6 @@ private fun Actions(app: AppState, v: Video, has: (String) -> Boolean) {
             Chip(Sym.Cast.outline, tr("Other device")) { open = true }
             if (open) SendToDialog(app, v) { open = false }
         }
-        if (has("download") && !v.live && app.platform.canDownload) item { DownloadChip(app, v) }
         if (!pb.stream?.captions.isNullOrEmpty() && !app.platform.tv) item { Chip(Sym.Transcript.outline, tr("Transcript")) { pb.transcriptAsked = true } }
     }
     if (pick) PlaylistPicker(v, app) { pick = false }

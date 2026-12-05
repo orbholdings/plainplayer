@@ -45,6 +45,32 @@ public class NativeTubeHausLaunchTest {
         }
     }
 
+    @Test public void audioOnlyDisablesVideoOutputWithoutReplacingTheMediaItem() {
+        var application = (PlainPlayerTubeApp) RuntimeEnvironment.getApplication();
+        var player = application.getPlatform().getAndroidPlayer();
+        var exo = player.getExo();
+        var item = androidx.media3.common.MediaItem.fromUri("file:///test.mp4");
+        exo.setMediaItem(item, 1200);
+        exo.pause();
+        try {
+            assertTrue(player.setLocalAudioOnly(true));
+            assertTrue(player.getState().getValue().getVideoOutputDisabled());
+            assertTrue(exo.getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO));
+            assertFalse(exo.getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_AUDIO));
+            assertEquals(item, exo.getCurrentMediaItem());
+            assertEquals(1200L, exo.getCurrentPosition());
+            assertFalse(exo.getPlayWhenReady());
+            assertTrue(player.setLocalAudioOnly(false));
+            assertFalse(player.getState().getValue().getVideoOutputDisabled());
+            assertFalse(exo.getTrackSelectionParameters().disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO));
+            assertEquals(item, exo.getCurrentMediaItem());
+            assertEquals(1200L, exo.getCurrentPosition());
+            assertFalse(exo.getPlayWhenReady());
+        } finally {
+            player.stop();
+        }
+    }
+
     @Test public void sharedOnlineBarRoutesDirectlyToMainLibrary() {
         var application = (PlainPlayerTubeApp) RuntimeEnvironment.getApplication();
         try (var session = Robolectric.buildActivity(SettingsActivity.class).setup()) {

@@ -148,6 +148,7 @@ data class PlayerState(
     val videoId: String? = null,
     val playing: Boolean = false,
     val buffering: Boolean = false,
+    val videoOutputDisabled: Boolean = false,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     /** how far ahead is already downloaded */

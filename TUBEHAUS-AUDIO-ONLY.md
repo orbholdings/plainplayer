@@ -1,7 +1,7 @@
 # TubeHaus audio-only listening (draft)
 
 On Android, open a video's player settings and turn on **Audio only (driving)**.
-It applies to the current item and subsequent queue items until switched off or the app's playback session is recreated. On Android, switching changes the selected video track without reopening the media or changing whether playback is paused. Normal video returns when switched off, subject to the existing music and Android Auto audio-only rules.
+It applies to the current item and subsequent queue items until switched off or the app's playback session is recreated. On Android, switching changes the selected video track without reopening the media or changing whether playback is paused. The player replaces the picture with an Audio only panel. Home and screen lock keep the sound playing without opening picture-in-picture. Normal video returns when switched off, subject to the existing music and Android Auto audio-only rules.
 
 This controls local playback; disconnect casting before turning it on. It is not a dedicated Android Auto interface or a hands-free driving dashboard. Use existing notification, Bluetooth or lock-screen playback controls.
 

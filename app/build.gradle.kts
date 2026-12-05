@@ -11,8 +11,8 @@ android {
         applicationId = "com.plainplayer.app"
         minSdk = 23
         targetSdk = 36
-        versionCode = 49
-        versionName = "3.5.1-audio.preview1"
+        versionCode = 50
+        versionName = "3.5.1-audio.preview2"
     }
 
     val releaseSigningEnv = listOf(

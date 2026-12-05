@@ -130,8 +130,16 @@ import kotlinx.coroutines.delay
 @Composable
 fun VideoArea(app: AppState, modifier: Modifier = Modifier, fullscreen: Boolean = false, sideGestures: Boolean = false, controls: Boolean = true) {
     Box(modifier.background(Color.Black)) {
-        app.player.View(Modifier.fillMaxSize())
+        if (app.playback.drivingMode) AudioOnlyBackdrop(Modifier.fillMaxSize())
+        else app.player.View(Modifier.fillMaxSize())
         if (controls) Controls(app, fullscreen, sideGestures)
+    }
+}
+
+@Composable
+internal fun AudioOnlyBackdrop(modifier: Modifier = Modifier) {
+    Box(modifier.background(Color.Black).padding(bottom = 28.dp), contentAlignment = Alignment.BottomCenter) {
+        Text(tr("Audio only"), color = Color.White, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -680,7 +688,7 @@ private fun TouchOverlay(
             }
             // phones and tablets: Screenshot and Volume boost, each one switched on in Settings
             PlayerExtras(app, st, iconSize = 24)
-            if (app.platform.canPip && app.casting.link == null)
+            if (app.platform.canPip && !app.playback.drivingMode && app.casting.link == null)
                 IconButton(onClick = { app.platform.startPip() }) { Icon(Sym.Pip.outline, tr("Picture in picture"), tint = Color.White) }
             CastButton(app) { poke() }
             CaptionsButton(app, st) { poke() }
@@ -913,7 +921,7 @@ private fun MouseOverlay(
                 CastButton(app, iconSize = 26)
                 CaptionsButton(app, st) {}
                 // the computer: picture in picture, the window made small over the others (not while full screen)
-                if (app.platform.canPip && !fullscreen && app.casting.link == null)
+                if (app.platform.canPip && !app.playback.drivingMode && !fullscreen && app.casting.link == null)
                     Bar(Sym.Pip.outline, tr("Picture in picture")) { app.platform.startPip() }
                 Box {
                     Bar(Sym.Settings.fill, tr("Settings")) { setSettings(!settings) }

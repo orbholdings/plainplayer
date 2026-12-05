@@ -270,7 +270,7 @@ private fun PlayerBox(
     val st by app.player.state.collectAsState()
     val touch = app.platform.touch
     // Ambient mode: in the dark theme the video's colours glow around it, a fresh frame each second
-    val showing = pb.error == null && !pb.loading && st.videoId == pb.video?.id
+    val showing = !pb.drivingMode && pb.error == null && !pb.loading && st.videoId == pb.video?.id
     val ambient = app.store.settings.state.collectAsState().value.ambient && MaterialTheme.colorScheme.background.luminance() < 0.3f
     var glow by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(ambient && showing, st.videoId) {
@@ -323,7 +323,8 @@ private fun PlayerBox(
                 else Button(onClick = { pb.retry() }, modifier = Modifier.padding(top = 12.dp)) { Text(tr("Try again")) }
             }
             pb.loading || st.videoId != v?.id -> {
-                if (v != null && !app.store.settings.value.hideThumbs) Img(v.thumbHigh, Modifier.fillMaxSize())
+                if (pb.drivingMode) AudioOnlyBackdrop(Modifier.fillMaxSize())
+                else if (v != null && !app.store.settings.value.hideThumbs) Img(v.thumbHigh, Modifier.fillMaxSize())
                 CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
             }
             else -> VideoArea(app, Modifier.fillMaxSize(), sideGestures = sideGestures, controls = controls)

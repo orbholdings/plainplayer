@@ -246,7 +246,8 @@ fun TvWatch(app: AppState) {
                 }
             },
     ) {
-        player.View(Modifier.fillMaxSize())
+        if (pb.drivingMode) AudioOnlyBackdrop(Modifier.fillMaxSize())
+        else player.View(Modifier.fillMaxSize())
         // the picture itself holds the focus while the controls are away
         Box(
             Modifier.fillMaxSize().focusRequester(rootFocus)

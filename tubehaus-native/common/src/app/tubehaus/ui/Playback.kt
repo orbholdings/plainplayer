@@ -97,16 +97,19 @@ class Playback(private val app: AppState) {
     var drivingMode by mutableStateOf(false)
         private set
 
-    fun setDrivingMode(enabled: Boolean) {
+    fun applyDrivingMode(enabled: Boolean) {
         if (drivingMode == enabled) return
         if (enabled && app.casting.link != null) {
             app.toast(tr("Disconnect casting before enabling audio-only mode"))
             return
         }
         drivingMode = enabled
-        // Reload with the same position and transport state, including when paused.
-        val state = player.state.value
-        if (stream != null) replay(state.positionMs, autoplay = state.playing || state.buffering)
+        if (stream == null) return
+        // Android changes track selection without preparing a new item or changing play intent.
+        if (!app.platform.player.setLocalAudioOnly(effectiveAudioOnly())) {
+            val state = player.state.value
+            replay(state.positionMs, autoplay = state.playing || state.buffering)
+        }
     }
 
     /** A-B repeat: the part between [abA] and [abB] (ms) plays over and over; -1 when not set */
@@ -402,6 +405,8 @@ class Playback(private val app: AppState) {
         start(s, posMs / 1000, autoplay)
     }
 
+    private fun effectiveAudioOnly() = drivingMode || (music && store.settings.value.musicAudioOnly && !withVideo)
+
     private fun start(s: Stream, startSec: Long?, autoplay: Boolean = true) {
         val set = store.settings.value
         val cap = heightCap(s, if (app.platform.metered()) set.maxHeightMobileData else set.maxHeight)
@@ -413,7 +418,7 @@ class Playback(private val app: AppState) {
                 maxHeight = cap,
                 autoplay = autoplay,
                 speed = if (music) 1f else speedFor(video?.channelId ?: s.channelId),
-                audioOnly = drivingMode || (music && set.musicAudioOnly && !withVideo),
+                audioOnly = effectiveAudioOnly(),
                 codec = codecFor?.takeIf { it.first == s.id }?.second ?: set.codec,
                 audioQuality = set.audioQuality,
                 captions = choice?.first?.takeIf { set.captions || s.client == "offline" },
@@ -476,17 +481,19 @@ class Playback(private val app: AppState) {
             return
         }
         if (app.store.settings.value.calm) return       // calm mode: nothing starts by itself
-        if (!app.store.settings.value.autoplay && queue.isEmpty() && !(loopList && round.size > 1)) return
+        val related = queue.isEmpty() && !(loopList && round.size > 1)
+        if (related && !app.store.settings.value.autoplay) return
         val n = next ?: return
-        // a playlist goes straight on; a suggestion is counted down first, so it can be stopped
-        val wait = if (queue.isNotEmpty() || app.platform.tv) 800L else UP_NEXT_MS
+        // A queued or repeated item goes straight on; a suggestion can be cancelled.
+        val wait = if (!related || app.platform.tv) 800L else UP_NEXT_MS
         upNextJob?.cancel()
         upNextJob = app.scope.launch {
             if (wait > 800L) upNext = n
             Streams.prefetch(app.scope, n.id)
             delay(wait)
             upNext = null; upNextJob = null
-            if (video?.id == v.id) goNext(n)
+            val settings = app.store.settings.value
+            if (video?.id == v.id && !settings.calm && (!related || settings.autoplay)) goNext(n)
         }
     }
 

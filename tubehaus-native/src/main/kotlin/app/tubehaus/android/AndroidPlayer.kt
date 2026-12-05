@@ -530,6 +530,12 @@ class AndroidPlayer(private val ctx: Context) : VideoPlayer {
         if (car) pictureTracks()
     }
 
+    override fun setLocalAudioOnly(enabled: Boolean): Boolean {
+        opts = opts.copy(audioOnly = enabled)
+        pictureTracks()
+        return true
+    }
+
     private fun pictureTracks() {
         val off = noPicture || opts.audioOnly
         if (exo.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return

@@ -203,6 +203,8 @@ data class PlayOptions(
 interface VideoPlayer {
     val state: StateFlow<PlayerState>
     fun load(s: Stream, o: PlayOptions)
+    /** Change video track selection without replacing the current item, when supported. */
+    fun setLocalAudioOnly(enabled: Boolean): Boolean = false
     fun play()
     fun pause()
     fun seekTo(ms: Long)

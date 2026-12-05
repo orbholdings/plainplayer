@@ -1295,7 +1295,7 @@ internal fun ColumnScope.SettingsPages(app: AppState, pageState: androidx.compos
             SheetGroup(app) {
             if (app.platform.name == "android") {
                 SheetRow(Sym.VolumeUp.outline, tr("Audio only (driving)"), tr(if (pb.drivingMode) "On" else "Off")) {
-                    pb.setDrivingMode(!pb.drivingMode)
+                    pb.applyDrivingMode(!pb.drivingMode)
                     dismiss()
                 }
             }
@@ -1303,8 +1303,8 @@ internal fun ColumnScope.SettingsPages(app: AppState, pageState: androidx.compos
                 val settings = app.store.settings.state.collectAsState().value
                 SheetRow(Sym.Replay.outline, tr("Autoplay related videos"), tr(if (settings.autoplay) "On" else "Off")) {
                     app.store.settings.update { it.copy(autoplay = !settings.autoplay) }
-                    if (settings.autoplay) pb.cancelUpNext()
-                    else if (settings.calm) app.toast(tr("Calm mode prevents automatic playback"))
+                    if (settings.autoplay && pb.upNext != null) pb.cancelUpNext()
+                    if (!settings.autoplay && settings.calm) app.toast(tr("Calm mode prevents automatic playback"))
                 }
             }
             SheetRow(Sym.Speed.outline, tr("Speed"), if (st.speed == 1f) tr("Normal") else "${st.speed}x") { page = "s" }

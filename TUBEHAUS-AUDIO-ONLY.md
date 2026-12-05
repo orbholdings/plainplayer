@@ -1,7 +1,7 @@
 # TubeHaus audio-only listening (draft)
 
 On Android, open a video's player settings and turn on **Audio only (driving)**.
-It applies to the current item and subsequent queue items until switched off or the app's playback session is recreated. Switching preserves the playback position (to the nearest second) and whether playback was paused. Normal video returns when switched off, subject to the existing music and Android Auto audio-only rules.
+It applies to the current item and subsequent queue items until switched off or the app's playback session is recreated. On Android, switching changes the selected video track without reopening the media or changing whether playback is paused. Normal video returns when switched off, subject to the existing music and Android Auto audio-only rules.
 
 This controls local playback; disconnect casting before turning it on. It is not a dedicated Android Auto interface or a hands-free driving dashboard. Use existing notification, Bluetooth or lock-screen playback controls.
 
@@ -18,7 +18,7 @@ The Android player disables video track selection. Separate DASH audio can there
 
 ## Validation required before release
 
-This branch has not been compiled or tested on a device. No release APK is supplied.
+Before shipping, test a signed preview on a physical phone. The public stable release is separate.
 
 Check on a phone: toggle while playing and paused; verify position and audio; lock the screen; advance two queued items; inspect network traffic for absence of video segment requests with a DASH source; turn video back on; test combined/live sources; confirm autoplay off cancels the suggestion countdown while explicit queues still advance; check Calm mode and sleep timers. Verify that enabling while casting is rejected.
 

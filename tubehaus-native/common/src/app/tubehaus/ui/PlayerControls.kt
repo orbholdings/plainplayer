@@ -1293,6 +1293,20 @@ internal fun ColumnScope.SettingsPages(app: AppState, pageState: androidx.compos
             }
             SheetHeader(tr("Playback"))
             SheetGroup(app) {
+            if (app.platform.name == "android") {
+                SheetRow(Sym.VolumeUp.outline, tr("Audio only (driving)"), tr(if (pb.drivingMode) "On" else "Off")) {
+                    pb.setDrivingMode(!pb.drivingMode)
+                    dismiss()
+                }
+            }
+            if (!pb.music) {
+                val settings = app.store.settings.state.collectAsState().value
+                SheetRow(Sym.Replay.outline, tr("Autoplay related videos"), tr(if (settings.autoplay) "On" else "Off")) {
+                    app.store.settings.update { it.copy(autoplay = !settings.autoplay) }
+                    if (settings.autoplay) pb.cancelUpNext()
+                    else if (settings.calm) app.toast(tr("Calm mode prevents automatic playback"))
+                }
+            }
             SheetRow(Sym.Speed.outline, tr("Speed"), if (st.speed == 1f) tr("Normal") else "${st.speed}x") { page = "s" }
             if (app.fullscreen && !pb.music) SheetRow(Sym.Fullscreen.outline, tr("Fill screen"), tr(if (pb.fillScreen) "On" else "Off")) { pb.fillScreen = !pb.fillScreen; dismiss() }
             if (app.fullscreen && app.platform.touch) SheetRow(Sym.Lock.outline, tr("Lock screen"), "") { pb.locked = true; dismiss(); app.toast(tr("Screen locked")) }

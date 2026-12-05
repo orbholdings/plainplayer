@@ -93,6 +93,22 @@ class Playback(private val app: AppState) {
     var withVideo by mutableStateOf(false)
         private set
 
+    /** Explicit audio-only listening for this session; retained across queue transitions. */
+    var drivingMode by mutableStateOf(false)
+        private set
+
+    fun setDrivingMode(enabled: Boolean) {
+        if (drivingMode == enabled) return
+        if (enabled && app.casting.link != null) {
+            app.toast(tr("Disconnect casting before enabling audio-only mode"))
+            return
+        }
+        drivingMode = enabled
+        // Reload with the same position and transport state, including when paused.
+        val state = player.state.value
+        if (stream != null) replay(state.positionMs, autoplay = state.playing || state.buffering)
+    }
+
     /** A-B repeat: the part between [abA] and [abB] (ms) plays over and over; -1 when not set */
     var abA by mutableStateOf(-1L)
         private set
@@ -397,7 +413,7 @@ class Playback(private val app: AppState) {
                 maxHeight = cap,
                 autoplay = autoplay,
                 speed = if (music) 1f else speedFor(video?.channelId ?: s.channelId),
-                audioOnly = music && set.musicAudioOnly && !withVideo,
+                audioOnly = drivingMode || (music && set.musicAudioOnly && !withVideo),
                 codec = codecFor?.takeIf { it.first == s.id }?.second ?: set.codec,
                 audioQuality = set.audioQuality,
                 captions = choice?.first?.takeIf { set.captions || s.client == "offline" },

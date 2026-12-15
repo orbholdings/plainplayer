@@ -2,18 +2,25 @@ package com.plainplayer.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
 final class PrimaryNavigation {
     private static final int BACKGROUND = 0xff0d1214, MUTED = 0xffa2b2b5, ACCENT = 0xff8ff390;
-    private static final String[][] ITEMS = {
-        {"home", "⌂", "Home"}, {"music", "♫", "Music"}, {"online", "▶", "Online Video"},
-        {"library", "▤", "Library"}, {"offline", "↓", "Offline"}, {"more", "•••", "More"}
+    private record Tab(String key, String label, int icon) {}
+    private static final Tab[] ITEMS = {
+        new Tab("home", "Home", R.drawable.nav_home),
+        new Tab("music", "Music", R.drawable.nav_music),
+        new Tab("online", "Online Video", R.drawable.nav_plaintube),
+        new Tab("library", "Library", R.drawable.nav_library),
+        new Tab("offline", "Offline", R.drawable.nav_offline),
+        new Tab("more", "More", R.drawable.nav_more)
     };
     interface Select { void open(String destination, View anchor); }
     private PrimaryNavigation() {}
@@ -24,23 +31,30 @@ final class PrimaryNavigation {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(BACKGROUND);
         parent.addView(bar, new LinearLayout.LayoutParams(-1, dp(activity, 58)));
-        for (String[] entry : ITEMS) {
+        for (Tab entry : ITEMS) {
             LinearLayout item = new LinearLayout(activity);
-            item.setTag(entry[0]);
-            item.setContentDescription(entry[2]);
+            item.setTag(entry.key());
+            item.setContentDescription(entry.label());
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
             item.setFocusable(true);
-            item.setOnClickListener(v -> route.open(entry[0], v));
+            item.setOnClickListener(v -> route.open(entry.key(), v));
             DeviceUi.addRemoteFocusStyle(item);
-            for (int i = 1; i <= 2; i++) {
-                TextView text = new TextView(activity);
-                text.setText(entry[i]);
-                text.setTextSize(i == 1 ? 20 : 9);
-                text.setGravity(Gravity.CENTER);
-                text.setMaxLines(1);
-                item.addView(text, new LinearLayout.LayoutParams(-1, i == 1 ? dp(activity, 25) : -2));
-            }
+            ImageView icon = new ImageView(activity);
+            icon.setImageResource(entry.icon());
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams iconLayout = new LinearLayout.LayoutParams(dp(activity, 22), dp(activity, 22));
+            iconLayout.gravity = Gravity.CENTER_HORIZONTAL;
+            iconLayout.bottomMargin = dp(activity, 3);
+            item.addView(icon, iconLayout);
+
+            TextView label = new TextView(activity);
+            label.setText(entry.label());
+            label.setTextSize(9);
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(1);
+            item.addView(label, new LinearLayout.LayoutParams(-1, -2));
             bar.addView(item, new LinearLayout.LayoutParams(0, dp(activity, 50), 1f));
         }
         update(activity, bar, active);
@@ -54,11 +68,11 @@ final class PrimaryNavigation {
             boolean selected = active.equals(item.getTag());
             item.setVisibility(child && "online".equals(item.getTag()) ? View.GONE : View.VISIBLE);
             item.setSelected(selected);
-            for (int i = 0; i < item.getChildCount(); i++) {
-                TextView label = (TextView) item.getChildAt(i);
-                label.setTextColor(selected ? ACCENT : MUTED);
-                label.setTypeface(Typeface.DEFAULT, selected && i == 1 ? Typeface.BOLD : Typeface.NORMAL);
-            }
+            int tint = selected ? ACCENT : MUTED;
+            ((ImageView) item.getChildAt(0)).setImageTintList(ColorStateList.valueOf(tint));
+            TextView label = (TextView) item.getChildAt(1);
+            label.setTextColor(tint);
+            label.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
         }
     }
 

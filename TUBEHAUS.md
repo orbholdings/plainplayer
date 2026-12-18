@@ -21,7 +21,7 @@ Use JDK 17+, Gradle 8.13, SDK 36 and Android Build Tools 36.1.0. Run `gradle :ap
 
 ## Playlist improvements inspired by TubeHaus 2.9
 
-- **Fit my time** queues videos from the current list that fit a 5–60 minute budget, in displayed order. On a public playlist, use the button beside the playlist actions. In Watch Later, Liked videos or a saved playlist, use **More → Fit my time**. It uses currently loaded videos with known runtimes, skips live videos and Shorts, and does not autoplay unrelated suggestions when the fitted queue ends. The estimate uses full video durations at normal playback speed; it is not a wall-clock timer.
+- **Fit my time** queues videos from the current list that fit a budget from 5 minutes to 6 hours (including a 3 hr 30 min preset), in displayed order. On a public playlist, use the button beside the playlist actions. In Watch Later, Liked videos or a saved playlist, use **More → Fit my time**. It uses currently loaded videos with known runtimes, skips live videos and Shorts, and does not autoplay unrelated suggestions when the fitted queue ends. The estimate uses full video durations at normal playback speed; it is not a wall-clock timer.
 - Long YouTube playlists now follow the video list’s own continuation instead of a page-level continuation that can lead to recommendations after the first 100 videos. Scroll down to load more before fitting or saving an online playlist.
 
 Based on features and behaviour described in the [TubeHaus 2.9 release notes](https://github.com/biolend83/tubehaus/releases/tag/app-v2.9.0) and the [upstream playlist investigation by DrSkyfaR](https://github.com/biolend83/tubehaus/pull/478).

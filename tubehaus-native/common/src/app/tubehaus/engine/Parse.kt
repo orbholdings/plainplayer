@@ -47,6 +47,12 @@ fun continuationOf(root: JsonElement?): String? {
     return renderers.mapNotNull { it.findFirst("token").str }.lastOrNull()
 }
 
+/** Playlists can have a second, unrelated continuation beside the video section. */
+internal fun playlistContinuationOf(root: JsonElement?): String? {
+    val section = root?.findFirst("itemSectionRenderer")
+    return continuationOf(section ?: root)
+}
+
 fun parseItem(kind: String, v: JsonElement): Item? = try {
     when (kind) {
         "videoRenderer", "compactVideoRenderer", "gridVideoRenderer", "playlistVideoRenderer", "playlistPanelVideoRenderer" -> videoRenderer(v)

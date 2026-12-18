@@ -305,7 +305,7 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
     /** a Short opened from a list: the Shorts player starts on it (then goes on with others) */
     var shortFirst: Video? = null
 
-    fun watch(v: Video, queue: List<Video> = emptyList()) {
+    fun watch(v: Video, queue: List<Video> = emptyList(), limitedQueue: Boolean = false) {
         // a middle click: in a window of its own
         if (NewWindow.next && !v.short) { NewWindow.next = false; if (platform.newWindow(v, queue)) return }
         // a Short plays upright in the Shorts player, as on YouTube, not in the wide video page
@@ -317,7 +317,7 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
             if (current != Screen.Shorts) stack.add(Screen.Shorts)
             return
         }
-        playback.open(v, queue)
+        playback.open(v, queue, limitedQueue = limitedQueue)
         go(Screen.Watch(v.id))
     }
 

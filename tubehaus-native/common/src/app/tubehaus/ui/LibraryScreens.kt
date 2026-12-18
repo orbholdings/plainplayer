@@ -602,6 +602,7 @@ fun LocalListScreen(app: AppState, key: String) {
     var sort by remember(key) { mutableStateOf(0) }
     var query by remember(key) { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
+    var fitTime by remember(key) { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     var clean by remember { mutableStateOf(false) }
     val all = items.map { it.video() }
@@ -656,6 +657,9 @@ fun LocalListScreen(app: AppState, key: String) {
             if (all.isNotEmpty()) Box {
                 PillButton(tr("More"), height = 36.dp) { menu = true }
                 androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(tr("Fit my time")) }, enabled = videos.isNotEmpty(), onClick = {
+                        menu = false; fitTime = true
+                    })
                     androidx.compose.material3.DropdownMenuItem(text = { Text(tr("Add all to queue")) }, onClick = {
                         menu = false
                         val pb = app.playback
@@ -696,6 +700,7 @@ fun LocalListScreen(app: AppState, key: String) {
             VideoRow(v, app, extra = extra) { app.watch(v, videos.drop(i + 1)) }
         }
     } }
+    if (fitTime) FitMyTimeDialog(app, videos) { fitTime = false }
     if (rename && pl != null) NameDialog(tr("Rename playlist"), pl.title, { rename = false }) { app.store.renamePlaylist(key, it) }
     if (delete && pl != null) AlertDialog(
         onDismissRequest = { delete = false },

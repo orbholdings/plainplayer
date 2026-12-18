@@ -52,18 +52,19 @@ class Playback(private val app: AppState) {
     /** a video ended on its own: the one about to start, counted down on the player (5 s) */
     var upNext by mutableStateOf<Video?>(null)
     private var upNextJob: Job? = null
+    private var limitedQueue by mutableStateOf(false)
     /** the countdown's "Cancel": the video stays at its end */
     fun cancelUpNext() { upNextJob?.cancel(); upNextJob = null; upNext = null }
     /** "Play now" */
     fun playUpNext() { val n = upNext ?: return; cancelUpNext(); goNext(n) }
     private fun goNext(n: Video) {
-        open(n, rest(n))
+        open(n, rest(n), limitedQueue = limitedQueue)
         if (app.current is Screen.Watch) app.stack[app.stack.size - 1] = Screen.Watch(n.id)
     }
     /** "Up next" when there is no queue */
     val next: Video?
         get() = if (music) (songs.getOrNull(songAt + 1) ?: songs.firstOrNull()?.takeIf { repeat == 1 })?.video()
-        else queue.firstOrNull() ?: round.firstOrNull()?.takeIf { loopList && round.size > 1 } ?: details?.related?.filterIsInstance<Video>()?.firstOrNull { !it.live && !it.short }
+        else queue.firstOrNull() ?: if (limitedQueue) null else round.firstOrNull()?.takeIf { loopList && round.size > 1 } ?: details?.related?.filterIsInstance<Video>()?.firstOrNull { !it.live && !it.short }
 
     /** the playlist or queue that was started, all of it: "Repeat playlist" (#91) starts it again after the last one */
     private var round: List<Video> = emptyList()
@@ -249,7 +250,8 @@ class Playback(private val app: AppState) {
         }
     }
 
-    fun open(v: Video, newQueue: List<Video> = emptyList(), startSec: Long? = null) {
+    fun open(v: Video, newQueue: List<Video> = emptyList(), startSec: Long? = null, limitedQueue: Boolean = false) {
+        this.limitedQueue = limitedQueue
         openVideo(v, newQueue, startSec, asSong = false)
     }
 
@@ -264,7 +266,7 @@ class Playback(private val app: AppState) {
         video = v
         // a queue made by hand (#59) keeps going when another video is opened on the way, and as it plays;
         // a playlist's list replaces it
-        val mine = ownQueue && !asSong && newQueue.all { n -> queue.any { it.id == n.id } }
+        val mine = ownQueue && !limitedQueue && !asSong && newQueue.all { n -> queue.any { it.id == n.id } }
         queue = (if (mine && newQueue.isEmpty()) queue else newQueue).filter { it.id != v.id }
         ownQueue = mine && queue.isNotEmpty()
         when {
@@ -430,7 +432,7 @@ class Playback(private val app: AppState) {
             ?: list.firstOrNull { it.lang.substringBefore('-') == want }
             ?: list.firstOrNull { !it.auto } ?: list.firstOrNull()
 
-    fun retry() { video?.let { Streams.forget(it.id); open(it, queue) } }
+    fun retry() { video?.let { Streams.forget(it.id); open(it, queue, limitedQueue = limitedQueue) } }
 
     /** plays this and the next videos the [method] way ("" the usual order), from where this one is */
     fun playWith(method: String) {
@@ -438,7 +440,7 @@ class Playback(private val app: AppState) {
         YouTube.force = method
         Streams.clear()
         val v = video ?: return
-        open(v, queue, startSec = player.state.value.positionMs / 1000)
+        open(v, queue, startSec = player.state.value.positionMs / 1000, limitedQueue = limitedQueue)
     }
 
     private fun onEnded() {
@@ -500,7 +502,7 @@ class Playback(private val app: AppState) {
         job?.cancel()
         player.stop()
         video = null; stream = null; details = null; error = null; errorAge = false; queue = emptyList(); ownQueue = false
-        round = emptyList(); loopList = false
+        round = emptyList(); loopList = false; limitedQueue = false
         segments = emptyList(); skippable = null; justSkipped = null
         music = false; songs = emptyList(); songAt = 0; radio = false; abA = -1L; abB = -1L
     }
@@ -508,7 +510,7 @@ class Playback(private val app: AppState) {
     fun skipNext() {
         if (music) { if (songAt + 1 < songs.size) playSongAt(songAt + 1) else if (repeat == 1 && songs.isNotEmpty()) playSongAt(0); return }
         val n = next ?: return
-        open(n, rest(n))
+        open(n, rest(n), limitedQueue = limitedQueue)
         if (app.current is Screen.Watch) app.stack[app.stack.size - 1] = Screen.Watch(n.id)
     }
 
